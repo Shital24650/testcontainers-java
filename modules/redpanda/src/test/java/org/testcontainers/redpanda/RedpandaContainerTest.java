@@ -151,7 +151,7 @@ class RedpandaContainerTest extends AbstractRedpanda {
 
             kcat.execInContainer("kcat", "-b", "redpanda:19092", "-t", "msgs", "-P", "-l", "/data/msgs.txt");
             String stdout = kcat
-                .execInContainer("kcat", "-b", "redpanda:19092", "-t", "msgs", "-C", "-c", "1")
+                .execInContainer("kcat", "-b", "redpanda:19092", "-C", "-t", "msgs", "-c", "1")
                 .getStdout();
 
             assertThat(stdout).contains("Message produced by kcat");
@@ -183,7 +183,7 @@ class RedpandaContainerTest extends AbstractRedpanda {
             // produceConsumeMessage {
             kcat.execInContainer("kcat", "-b", "kafka:19092", "-t", "msgs", "-P", "-l", "/data/msgs.txt");
             String stdout = kcat
-                .execInContainer("kcat", "-b", "kafka:19092", "-t", "msgs", "-C", "-c", "1")
+                .execInContainer("kcat", "-b", "kafka:19092", "-C", "-t", "msgs", "-c", "1")
                 .getStdout();
             // }
 
