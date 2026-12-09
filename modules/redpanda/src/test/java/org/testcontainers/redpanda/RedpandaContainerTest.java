@@ -45,6 +45,33 @@ class RedpandaContainerTest extends AbstractRedpanda {
     }
 
     @Test
+    void testDevContainerClusterSettings() throws Exception {
+        try (RedpandaContainer container = new RedpandaContainer("redpandadata/redpanda:v24.3.5")) {
+            container.start();
+
+            Map<String, String> expectedSettings = Map.of(
+                "group_initial_rebalance_delay", "0",
+                "write_caching_default", "true",
+                "storage_min_free_bytes", "10485760",
+                "fetch_reads_debounce_timeout", "10",
+                "group_topic_partitions", "3",
+                "log_segment_size_min", "1"
+            );
+
+            for (Map.Entry<String, String> setting : expectedSettings.entrySet()) {
+                String actualValue = container
+                    .execInContainer("rpk", "cluster", "config", "get", setting.getKey())
+                    .getStdout()
+                    .trim();
+
+                assertThat(actualValue)
+                    .as("Expected dev-container setting %s", setting.getKey())
+                    .isEqualTo(setting.getValue());
+            }
+        }
+    }
+
+    @Test
     void testUsageWithStringImage() throws Exception {
         try (
             // constructorWithVersion {
@@ -124,7 +151,7 @@ class RedpandaContainerTest extends AbstractRedpanda {
 
             kcat.execInContainer("kcat", "-b", "redpanda:19092", "-t", "msgs", "-P", "-l", "/data/msgs.txt");
             String stdout = kcat
-                .execInContainer("kcat", "-b", "redpanda:19092", "-C", "-t", "msgs", "-c", "1")
+                .execInContainer("kcat", "-b", "redpanda:19092", "-t", "msgs", "-C", "-c", "1")
                 .getStdout();
 
             assertThat(stdout).contains("Message produced by kcat");
@@ -156,7 +183,7 @@ class RedpandaContainerTest extends AbstractRedpanda {
             // produceConsumeMessage {
             kcat.execInContainer("kcat", "-b", "kafka:19092", "-t", "msgs", "-P", "-l", "/data/msgs.txt");
             String stdout = kcat
-                .execInContainer("kcat", "-b", "kafka:19092", "-C", "-t", "msgs", "-c", "1")
+                .execInContainer("kcat", "-b", "kafka:19092", "-t", "msgs", "-C", "-c", "1")
                 .getStdout();
             // }
 
